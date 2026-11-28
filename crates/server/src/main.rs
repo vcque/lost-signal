@@ -29,6 +29,19 @@ mod ws_server;
 mod tui;
 
 fn main() {
+    // Set up logging first: the network and game threads log as soon as they start
+    #[cfg(feature = "tui")]
+    {
+        tui_logger::init_logger(log::LevelFilter::Debug).unwrap();
+        tui_logger::set_default_level(log::LevelFilter::Debug);
+    }
+
+    #[cfg(not(feature = "tui"))]
+    env_logger::Builder::from_default_env()
+        .target(env_logger::Target::Stdout)
+        .filter_level(log::LevelFilter::Debug)
+        .init();
+
     let (server, sm_tx, cm_rx) = WsServer::new();
     server.run();
 
@@ -41,19 +54,12 @@ fn main() {
 
     #[cfg(feature = "tui")]
     {
-        tui_logger::init_logger(log::LevelFilter::Debug).unwrap();
-        tui_logger::set_default_level(log::LevelFilter::Debug);
         let mut tui = GameTui::new(services);
         tui.run().expect("Could not start TUI");
     }
 
     #[cfg(not(feature = "tui"))]
     {
-        env_logger::Builder::from_default_env()
-            .target(env_logger::Target::Stdout)
-            .filter_level(log::LevelFilter::Debug)
-            .init();
-
         log::info!("Server running in headless mode. Press Ctrl+C to stop.");
         // Wait for Ctrl+C signal
         let _ = std::sync::mpsc::channel::<()>().1.recv();

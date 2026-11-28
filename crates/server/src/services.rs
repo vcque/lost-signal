@@ -1,7 +1,5 @@
 use crate::world::World;
-use crate::ws_server::ServerMessageWithRecipient;
-
-use std::sync::mpsc::Sender;
+use crate::ws_server::ServerMessageSender;
 
 use losig_core::leaderboard::Leaderboard;
 
@@ -13,15 +11,11 @@ use std::sync::Arc;
 pub struct Services {
     pub world: Arc<Mutex<World>>,
     pub leaderboard: Arc<Mutex<Leaderboard>>,
-    pub sender: Sender<ServerMessageWithRecipient>,
+    pub sender: ServerMessageSender,
 }
 
 impl Services {
-    pub(crate) fn new(
-        world: World,
-        leaderboard: Leaderboard,
-        sender: Sender<ServerMessageWithRecipient>,
-    ) -> Self {
+    pub(crate) fn new(world: World, leaderboard: Leaderboard, sender: ServerMessageSender) -> Self {
         Services {
             world: Arc::new(Mutex::new(world)),
             leaderboard: Arc::new(Mutex::new(leaderboard)),

@@ -16,6 +16,8 @@ use tungstenite::{Bytes, Message, WebSocket};
 
 type Ws = WebSocket<TcpStream>;
 
+const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(1);
+
 pub enum Recipient {
     Broadcast,
     Single(PlayerId),
@@ -74,9 +76,6 @@ impl WsServer {
                     }
                 }
             }
-            if let Ok((stream, addr)) = handle_incoming(&server) {
-                ws_by_addr.insert(addr, stream);
-            }
 
             for (addr, stream) in ws_by_addr.iter_mut() {
                 match handle_read(stream) {
@@ -128,6 +127,10 @@ impl WsServer {
 
 fn handle_incoming(server: &TcpListener) -> Result<(Ws, SocketAddr)> {
     let (stream, addr) = server.accept()?;
+    // Accepted sockets are blocking (they don't inherit the listener's non-blocking mode) and
+    // the handshake runs on the server loop: bound it so a stalled client can't freeze the game.
+    stream.set_read_timeout(Some(HANDSHAKE_TIMEOUT))?;
+    stream.set_write_timeout(Some(HANDSHAKE_TIMEOUT))?;
     let mut stream = tungstenite::accept(stream)?;
     stream.get_mut().set_nonblocking(true)?;
     info!("Incoming connection from {addr}");

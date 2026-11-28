@@ -154,10 +154,11 @@ impl World {
             gameover: None,
         };
 
-        let stage = &mut self.stages[0];
-        let scr = stage.add_player(&new_player, Senses::default())?;
+        let scr = self.stages[0].add_player(&new_player, Senses::default())?;
 
         self.player_by_id.insert(pid, new_player);
+        self.handle_limbos(&scr.limbos);
+        let stage = &self.stages[0];
 
         Ok(CommandResult {
             limbos: scr.limbos,
@@ -233,7 +234,7 @@ impl World {
             }
         };
 
-        self.handle_limbos(&result.limbos, stage_id);
+        self.handle_limbos(&result.limbos);
 
         let stage = &mut self.stages[stage_id];
         if stage.players.is_empty() {
@@ -242,21 +243,25 @@ impl World {
         Ok(result)
     }
 
-    fn handle_limbos(&mut self, limbos: &[Limbo], stage_id: StageId) {
+    /// Ends the run of players that a stage removed (dead or too far behind)
+    fn handle_limbos(&mut self, limbos: &[Limbo]) {
         for status in limbos {
-            if let Limbo::Dead(player_id) = status {
-                let Some(player) = self.player_by_id.get_mut(player_id) else {
-                    warn!("Could not find player {player_id} for handling limbo");
-                    continue;
-                };
+            let (Limbo::Dead(player_id) | Limbo::TooFarBehind(player_id)) = status else {
+                continue;
+            };
+            let Some(player) = self.player_by_id.get_mut(player_id) else {
+                warn!("Could not find player {player_id} for handling limbo");
+                continue;
+            };
+            let Some(stage_id) = player.stage.take() else {
+                continue;
+            };
 
-                player.gameover = Some(GameOver::new(
-                    player.turns,
-                    GameOverStatus::Dead,
-                    stage_id,
-                ));
-                player.stage = None;
-            }
+            player.gameover = Some(GameOver::new(
+                player.turns,
+                GameOverStatus::Dead,
+                stage_id,
+            ));
         }
     }
 

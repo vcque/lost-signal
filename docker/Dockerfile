@@ -1,5 +1,5 @@
 # Multi-stage build for WASM client
-FROM rust:1.91-alpine as wasm-builder
+FROM rust:1.100-alpine as wasm-builder
 RUN apk add --no-cache musl-dev
 RUN cargo install trunk --version 0.21.14 --locked
 RUN rustup target add wasm32-unknown-unknown
@@ -8,7 +8,7 @@ COPY . .
 RUN cd crates/client-wasm && trunk build --release --public-url /
 
 # Build Rust server (headless mode)
-FROM rust:1.91-alpine as server-builder
+FROM rust:1.100-alpine as server-builder
 RUN apk add --no-cache musl-dev
 WORKDIR /app
 COPY . .

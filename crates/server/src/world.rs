@@ -30,32 +30,6 @@ pub struct StageTemplate {
     pub timeline_type: TimelineType,
 }
 
-impl StageTemplate {
-    pub fn new(
-        id: String,
-        name: String,
-        tiles: Tiles,
-        orb_spawns: Option<Grid<bool>>,
-        foes: Vec<Foe>,
-        fp_regen: u32,
-        senses: Vec<SenseType>,
-        timeline_length: u32,
-        timeline_type: TimelineType,
-    ) -> Self {
-        Self {
-            id,
-            name,
-            tiles,
-            foes,
-            orb_spawns,
-            fp_regen,
-            senses,
-            timeline_length,
-            timeline_type,
-        }
-    }
-}
-
 impl From<&StageTemplate> for StageInfo {
     fn from(value: &StageTemplate) -> Self {
         StageInfo {
@@ -70,7 +44,7 @@ impl From<&StageTemplate> for StageInfo {
 pub enum Limbo {
     Dead(PlayerId),
     MaybeDead(PlayerId),
-    Averted(PlayerId, SensesInfo),
+    Averted(PlayerId, Box<SensesInfo>),
     TooFarBehind(PlayerId),
 }
 

@@ -161,7 +161,7 @@ impl Game {
                         recipient: Recipient::Single(pid),
                         message: ServerMessage::Limbo {
                             averted: true,
-                            senses_info: Some(senses_info),
+                            senses_info: Some(*senses_info),
                         },
                     };
                     self.services.sender.send(msg).unwrap();

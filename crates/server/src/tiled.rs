@@ -194,17 +194,17 @@ fn convert_map(id: String, value: &tiled::Map) -> Result<StageTemplate> {
         return Err(anyhow!("Stage {id} has no spawn tile"));
     }
 
-    Ok(StageTemplate::new(
+    Ok(StageTemplate {
         id,
         name,
         tiles,
-        orb_layer.map(|layer| get_orb_spawns(&layer)).transpose()?,
-        get_foes(&foes_layer)?,
+        orb_spawns: orb_layer.map(|layer| get_orb_spawns(&layer)).transpose()?,
+        foes: get_foes(&foes_layer)?,
         fp_regen,
         senses,
         timeline_length,
         timeline_type,
-    ))
+    })
 }
 
 fn get_orb_spawns(layer: &tiled::TileLayer) -> Result<Grid<bool>> {
@@ -382,7 +382,7 @@ mod tests {
         assert!(world.is_ok());
 
         let world = world.unwrap();
-        assert!(world.stages.len() > 0);
+        assert!(!world.stages.is_empty());
     }
 
     #[test]

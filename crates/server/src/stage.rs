@@ -190,18 +190,17 @@ impl Stage {
         self.enact_turn(&mut state, turn_diff);
         let mut player = state.player.take().unwrap();
         let transition = player.transition.take();
-        let avatar;
-        if transition.is_some() {
+        let avatar = if transition.is_some() {
             self.diffs[diff_index]
                 .cmd_by_avatar
                 .iter_mut()
                 .find_map(|(aid, cmd)| if *aid == pid { Some(cmd) } else { None })
                 .unwrap()
                 .leaves = true;
-            avatar = state.avatars.remove(&pid).unwrap();
+            state.avatars.remove(&pid).unwrap()
         } else {
-            avatar = state.avatars[&pid].clone();
-        }
+            state.avatars[&pid].clone()
+        };
 
         // Insert state back
         self.states.insert(player.turn, state);
@@ -517,7 +516,7 @@ impl Stage {
                         .unwrap_or_default();
 
                     let senses_info = self.gather_info(aid, &senses).unwrap_or_default();
-                    Some(Limbo::Averted(aid, senses_info))
+                    Some(Limbo::Averted(aid, Box::new(senses_info)))
                 }
                 (true, false, true) => Some(Limbo::MaybeDead(aid)),
                 _ => None, // If state does not change, do not notify

@@ -78,25 +78,27 @@ impl SenseBounds {
         // Enforce foe death bounds
         for (foe_id, death_bound) in &self.death_bounds {
             if let Some(foe) = state.foes.get_mut(*foe_id)
-                && death_bound.enforce(state.turn, foe) {
-                    state.events.add(GameEventSource {
-                        senses: EventSenses::All,
-                        source: EventSource::Position(foe.position),
-                        event: GameEvent::ParadoxDeath(foe.foe_type),
-                    });
-                }
+                && death_bound.enforce(state.turn, foe)
+            {
+                state.events.add(GameEventSource {
+                    senses: EventSenses::All,
+                    source: EventSource::Position(foe.position),
+                    event: GameEvent::ParadoxDeath(foe.foe_type),
+                });
+            }
         }
 
         // Enforce foe position bounds
         for ((foe_id, _player_id), position_bound) in &self.position_bounds {
             if let Some(foe) = state.foes.get_mut(*foe_id)
-                && position_bound.enforce(state.turn, foe) {
-                    state.events.add(GameEventSource {
-                        senses: EventSenses::All,
-                        source: EventSource::Position(foe.position),
-                        event: GameEvent::ParadoxTeleport(foe.foe_type),
-                    });
-                }
+                && position_bound.enforce(state.turn, foe)
+            {
+                state.events.add(GameEventSource {
+                    senses: EventSenses::All,
+                    source: EventSource::Position(foe.position),
+                    event: GameEvent::ParadoxTeleport(foe.foe_type),
+                });
+            }
         }
     }
 

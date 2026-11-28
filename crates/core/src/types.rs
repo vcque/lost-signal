@@ -9,9 +9,9 @@ pub const FOCUS_MAX: u8 = 100;
 pub const TURN_FOR_HP_REGEN: u64 = 10;
 
 /**
-* Lists all possible commands that can be sent by a player to the game.
-* A command is an input that (often) leads to a modification of the game state.
-*/
+ * Lists all possible commands that can be sent by a player to the game.
+ * A command is an input that (often) leads to a modification of the game state.
+ */
 #[derive(Debug, Copy, Clone, Eq, PartialEq, Deserialize, Serialize)]
 pub enum ClientAction {
     MoveOrAttack(Direction),
@@ -19,8 +19,8 @@ pub enum ClientAction {
 }
 
 /**
-* The actions the server has computed from the client request.
-*/
+ * The actions the server has computed from the client request.
+ */
 #[derive(Debug, Copy, Clone, Eq, PartialEq, Deserialize, Serialize)]
 pub enum ServerAction {
     Wait,
@@ -209,8 +209,7 @@ pub type FoeId = usize;
 
 pub const MAX_WITHOUT_PLAY: Turn = 5;
 
-#[derive(Debug, Copy, Clone, Eq, PartialEq, Deserialize, Serialize)]
-#[derive(Default)]
+#[derive(Debug, Copy, Clone, Eq, PartialEq, Deserialize, Serialize, Default)]
 pub enum TimelineType {
     /// Anytime a player acts, the state moves forward for every player (other players pass). There
     /// is no timeline
@@ -220,7 +219,6 @@ pub enum TimelineType {
     #[default]
     Asynchronous,
 }
-
 
 impl std::str::FromStr for TimelineType {
     type Err = String;

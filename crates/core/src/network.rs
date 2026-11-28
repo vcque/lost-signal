@@ -5,8 +5,8 @@ use crate::{
     leaderboard::Leaderboard,
     sense::{SenseType, Senses, SensesInfo},
     types::{
-        ClientAction, GameOver, PlayerId, ServerAction, StageId, StageTurn, Timeline,
-        TimelineType, Turn,
+        ClientAction, GameOver, PlayerId, ServerAction, StageId, StageTurn, Timeline, TimelineType,
+        Turn,
     },
 };
 

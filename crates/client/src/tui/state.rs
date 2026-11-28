@@ -45,7 +45,9 @@ pub struct GameState {
 }
 
 impl GameState {
-    fn get_ordered_senses(available_senses: &[losig_core::sense::SenseType]) -> Vec<losig_core::sense::SenseType> {
+    fn get_ordered_senses(
+        available_senses: &[losig_core::sense::SenseType],
+    ) -> Vec<losig_core::sense::SenseType> {
         use losig_core::sense::SenseType;
 
         // Define fixed order for senses (must match the widget order)

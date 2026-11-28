@@ -170,7 +170,13 @@ impl GamePage {
                     game_state.sense_selection = game_state.sense_selection.saturating_sub(1);
                 }
                 KeyCode::Down | KeyCode::Char('2') | KeyCode::Char('J') => {
-                    let max_sense_idx = services.state.world.stage_info.senses.len().saturating_sub(1);
+                    let max_sense_idx = services
+                        .state
+                        .world
+                        .stage_info
+                        .senses
+                        .len()
+                        .saturating_sub(1);
                     if game_state.sense_selection < max_sense_idx {
                         game_state.sense_selection += 1;
                     }

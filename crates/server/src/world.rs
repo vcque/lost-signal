@@ -9,8 +9,8 @@ use losig_core::{
     network::StageInfo,
     sense::{SenseType, Senses, SensesInfo},
     types::{
-        ClientAction, Foe, GameOver, GameOverStatus, PlayerId, ServerAction, StageId,
-        StageTurn, Tiles, Timeline, TimelineType, Transition,
+        ClientAction, Foe, GameOver, GameOverStatus, PlayerId, ServerAction, StageId, StageTurn,
+        Tiles, Timeline, TimelineType, Transition,
     },
 };
 
@@ -236,11 +236,7 @@ impl World {
                 continue;
             };
 
-            player.gameover = Some(GameOver::new(
-                player.turns,
-                GameOverStatus::Dead,
-                stage_id,
-            ));
+            player.gameover = Some(GameOver::new(player.turns, GameOverStatus::Dead, stage_id));
         }
     }
 

@@ -188,10 +188,16 @@ fn convert_map(id: String, value: &tiled::Map) -> Result<StageTemplate> {
         .and_then(|s| TimelineType::from_str(s).ok())
         .unwrap_or(TimelineType::Asynchronous);
 
+    let tiles = convert_tiled(&terrain_layer)?;
+    // Avatars are placed on spawn tiles: without one, entering the stage would panic
+    if !tiles.grid.iter().any(|tile| *tile == Tile::Spawn) {
+        return Err(anyhow!("Stage {id} has no spawn tile"));
+    }
+
     Ok(StageTemplate::new(
         id,
         name,
-        convert_tiled(&terrain_layer)?,
+        tiles,
         orb_layer.map(|layer| get_orb_spawns(&layer)).transpose()?,
         get_foes(&foes_layer)?,
         fp_regen,

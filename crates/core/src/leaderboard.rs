@@ -36,11 +36,27 @@ pub struct LeaderboardEntry {
 }
 
 impl LeaderboardEntry {
-    pub fn new(mut name: String, gameover: &GameOver) -> Self {
-        name.truncate(8);
+    pub const NAME_MAX_CHARS: usize = 8;
+
+    pub fn new(name: String, gameover: &GameOver) -> Self {
+        // Truncate on chars: String::truncate panics if the cut is inside a multi-byte char
+        let name = name.chars().take(Self::NAME_MAX_CHARS).collect();
         LeaderboardEntry {
             name,
             gameover: gameover.clone(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::types::GameOverStatus;
+
+    #[test]
+    fn name_is_truncated_on_char_boundaries() {
+        let gameover = GameOver::new(0, GameOverStatus::Win, 0);
+        let entry = LeaderboardEntry::new("aéééééééé".to_string(), &gameover);
+        assert_eq!(entry.name, "aééééééé");
     }
 }

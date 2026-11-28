@@ -236,7 +236,11 @@ async fn handle_connection(
 
             let message = match frame {
                 Message::Close(_) => break,
-                Message::Binary(bytes) => decode(&bytes),
+                Message::Text(text) => decode(&text),
+                Message::Binary(_) => {
+                    warn!("Binary frame from {addr} ignored: the protocol is JSON text");
+                    continue;
+                }
                 // Pings are answered by tungstenite, pongs only keep the connection alive
                 _ => continue,
             };
@@ -299,11 +303,11 @@ where
     }
 }
 
-fn decode(bytes: &[u8]) -> Result<ClientMessage> {
-    Ok(bincode::deserialize(bytes)?)
+/// The protocol is JSON over text frames, so that any client can speak it
+fn decode(text: &str) -> Result<ClientMessage> {
+    Ok(serde_json::from_str(text)?)
 }
 
 fn encode(message: &ServerMessage) -> Result<Message> {
-    let bytes = bincode::serialize(message)?;
-    Ok(Message::Binary(Bytes::from(bytes)))
+    Ok(Message::text(serde_json::to_string(message)?))
 }

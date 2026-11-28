@@ -71,9 +71,11 @@ cargo check
 ## Architecture Notes
 
 ### Client-Server Protocol
-- WebSocket-based communication using `tungstenite`
-- Binary protocol with `bincode` serialization
-- Clients connect via `ws://localhost:8080` (or web interface)
+- WebSocket-based communication: `tokio-tungstenite` on the server (tokio runtime on the network
+  thread, the game loop stays synchronous behind channels), `tungstenite` in the terminal client,
+  the browser WebSocket in the web client
+- JSON protocol (`serde_json`) over text frames, so third-party clients can speak it
+- The server listens on `ws://127.0.0.1:9001`; `trunk serve` proxies `/ws` to it for the web client
 - Server broadcasts game state updates
 
 ### Sense System

@@ -13,7 +13,7 @@ use log::{error, warn};
 use losig_client::adapter::{Client, ConnectCallback, ServerMessageCallback};
 use losig_core::network::{ClientMessage, ServerMessage};
 use serde::{Deserialize, Serialize};
-use tungstenite::{Bytes, ClientHandshake, HandshakeError, Message, WebSocket, http::Request};
+use tungstenite::{ClientHandshake, HandshakeError, Message, WebSocket, http::Request};
 
 const SERVER_ADDR: &str = "127.0.0.1:9001";
 
@@ -145,17 +145,14 @@ fn connect() -> Result<Ws> {
 fn handle_read<T: for<'a> Deserialize<'a>>(socket: &mut Ws) -> Result<T> {
     let msg = socket.read()?;
 
-    let Message::Binary(msg) = msg else {
-        bail!("Not a binary");
+    let Message::Text(msg) = msg else {
+        bail!("Not a text frame");
     };
 
-    let msg = bincode::deserialize::<T>(&msg)?;
-    Ok(msg)
+    Ok(serde_json::from_str::<T>(&msg)?)
 }
 
 fn handle_write<T: Serialize>(ws: &mut Ws, msg: T) -> Result<()> {
-    let msg = bincode::serialize(&msg)?;
-    let msg = Bytes::from_owner(msg);
-    ws.send(Message::Binary(msg))?;
+    ws.send(Message::text(serde_json::to_string(&msg)?))?;
     Ok(())
 }

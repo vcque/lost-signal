@@ -2,12 +2,11 @@ use std::{cell::RefCell, rc::Rc};
 
 use anyhow::{Result, bail};
 use gloo_timers::callback::Interval;
-use js_sys::ArrayBuffer;
 use log::{debug, error};
 use losig_client::adapter::{Client, ConnectCallback, ServerMessageCallback};
 use losig_core::network::{ClientMessage, ServerMessage};
 use wasm_bindgen::{JsCast, JsValue, prelude::Closure};
-use web_sys::{BinaryType, MessageEvent, WebSocket, console};
+use web_sys::{MessageEvent, WebSocket, console};
 
 #[derive(Clone)]
 pub struct WsClient {
@@ -46,7 +45,6 @@ impl WsClient {
             Ok(ws) => ws,
             Err(e) => bail!("Couldn't start ws: {e:?}"),
         };
-        socket.set_binary_type(BinaryType::Arraybuffer);
         let socket_ref = Rc::new(RefCell::new(Some(socket)));
         let mut socket = socket_ref.borrow_mut();
         let socket = socket.as_mut().unwrap();
@@ -97,10 +95,10 @@ impl WsClient {
     }
 
     pub fn send_inner(&self, msg: ClientMessage) -> Result<()> {
-        let data = bincode::serialize(&msg)?;
+        let data = serde_json::to_string(&msg)?;
         let socket = self.socket.borrow();
         let socket = socket.as_ref().unwrap();
-        match socket.send_with_u8_array(&data) {
+        match socket.send_with_str(&data) {
             Ok(_) => Ok(()),
             Err(e) => bail!("{e:?}"),
         }
@@ -128,14 +126,12 @@ impl Client for WsClient {
 }
 
 fn convert_response(me: MessageEvent) -> Option<ServerMessage> {
-    let Ok(array) = me.data().dyn_into::<ArrayBuffer>() else {
+    let Some(text) = me.data().as_string() else {
+        error!("Ignoring non-text message from server");
         return None;
     };
-    let uint8_array = js_sys::Uint8Array::new(&array);
-    let bytes: Vec<u8> = uint8_array.to_vec();
-    let slice: &[u8] = &bytes;
 
-    match bincode::deserialize::<ServerMessage>(slice) {
+    match serde_json::from_str::<ServerMessage>(&text) {
         Ok(msg) => Some(msg),
         Err(e) => {
             error!("Couldn't deser: {e:?}");

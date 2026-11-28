@@ -12,7 +12,7 @@ tui = ["dep:crossterm", "dep:ratatui", "dep:tui-logger"]
 [dependencies]
 losig-core = { path = "../core" }
 anyhow.workspace = true
-bincode.workspace = true
+serde_json.workspace = true
 log.workspace = true
 rand.workspace = true
 serde.workspace = true

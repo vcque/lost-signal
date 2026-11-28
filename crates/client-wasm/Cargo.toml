@@ -7,7 +7,7 @@ repository.workspace = true
 
 [dependencies]
 anyhow.workspace = true
-bincode.workspace = true
+serde_json.workspace = true
 console_error_panic_hook.workspace = true
 js-sys.workspace = true
 losig-core = { path = "../core" }
@@ -17,8 +17,6 @@ ratzilla = "0.3.1"
 serde.workspace = true
 wasm-bindgen.workspace = true
 web-sys = { workspace = true, features = [
-  "BinaryType",
-  "Blob",
   "ErrorEvent",
   "MessageEvent",
   "WebSocket",

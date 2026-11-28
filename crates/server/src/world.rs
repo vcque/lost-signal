@@ -5,6 +5,7 @@ use grid::Grid;
 use log::{info, warn};
 use losig_core::{
     events::GEvent,
+    leaderboard::LeaderboardEntry,
     network::StageInfo,
     sense::{SenseType, Senses, SensesInfo},
     types::{
@@ -139,7 +140,11 @@ impl World {
         self.retire_player(pid);
 
         let name = match name {
-            Some(name) => name,
+            // Names are broadcast to other players: bound them like leaderboard names
+            Some(name) => name
+                .chars()
+                .take(LeaderboardEntry::NAME_MAX_CHARS)
+                .collect(),
             None => {
                 self.name_gen += 1;
                 format!("P{}", self.name_gen)

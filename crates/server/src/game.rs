@@ -1,7 +1,8 @@
 use anyhow::Result;
+use log::warn;
 use losig_core::{
     network::{CommandMessage, ServerMessage, TransitionMessage, TurnMessage},
-    types::{GameOver, GameOverStatus, PlayerId},
+    types::PlayerId,
 };
 
 use crate::{
@@ -137,13 +138,21 @@ impl Game {
         for limbo in limbos {
             match limbo {
                 Limbo::Dead(player_id) | Limbo::TooFarBehind(player_id) => {
+                    // The world already computed the game over when ending the run
+                    let gameover = {
+                        let world = self.services.world.lock().unwrap();
+                        world
+                            .player_by_id
+                            .get(&player_id)
+                            .and_then(|player| player.gameover.clone())
+                    };
+                    let Some(gameover) = gameover else {
+                        warn!("No game over recorded for player {player_id}");
+                        continue;
+                    };
                     let msg = ServerMessageWithRecipient {
                         recipient: Recipient::Single(player_id),
-                        message: ServerMessage::GameOver(GameOver::new(
-                            0,
-                            GameOverStatus::Dead,
-                            1,
-                        )),
+                        message: ServerMessage::GameOver(gameover),
                     };
                     self.services.sender.send(msg).unwrap();
                 }

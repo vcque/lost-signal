@@ -190,7 +190,8 @@ fn compute_position_bounds(
     let turn_diff = (1 + bound.turn - state.turn) as u8;
 
     // Initialize result grid with zeros
-    let mut result_grid: Grid<u8> = Grid::new(height, width);
+    // Same layout as `Tiles`: rows are x, cols are y, indexed with (x, y)
+    let mut result_grid: Grid<u8> = Grid::new(width, height);
 
     let Position { x, y } = bound.value;
     result_grid[(x, y)] = turn_diff;

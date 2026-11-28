@@ -1,7 +1,7 @@
 use losig_core::{
     events::{GEvent, GameEvent, Target},
     fov,
-    sense::{SenseStrength, SenseType, Senses},
+    sense::{HearingInfo, SenseStrength, SenseType, Senses},
     types::{PlayerId, Position, Tile, Tiles},
 };
 
@@ -122,7 +122,8 @@ fn is_touched(avatar_pos: Position, source: &EventSource) -> bool {
 
 fn is_heard(avatar_pos: Position, source: &EventSource, hearing_strength: u8) -> bool {
     match source {
-        EventSource::Position(pos) => avatar_pos.dist(pos) <= hearing_strength as usize,
+        EventSource::Position(pos) => HearingInfo::dist(hearing_strength)
+            .is_some_and(|range| avatar_pos.dist(pos) <= range as usize),
     }
 }
 

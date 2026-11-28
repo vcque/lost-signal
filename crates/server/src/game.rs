@@ -1,7 +1,7 @@
 use anyhow::Result;
 use losig_core::{
     network::{CommandMessage, ServerMessage, TransitionMessage, TurnMessage},
-    types::{Avatar, GameOver, GameOverStatus, PlayerId},
+    types::{GameOver, GameOverStatus, PlayerId},
 };
 
 use crate::{
@@ -140,7 +140,7 @@ impl Game {
                     let msg = ServerMessageWithRecipient {
                         recipient: Recipient::Single(player_id),
                         message: ServerMessage::GameOver(GameOver::new(
-                            &Avatar::new(player_id),
+                            0,
                             GameOverStatus::Dead,
                             1,
                         )),

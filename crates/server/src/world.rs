@@ -8,7 +8,7 @@ use losig_core::{
     network::StageInfo,
     sense::{SenseType, Senses, SensesInfo},
     types::{
-        Avatar, ClientAction, Foe, GameOver, GameOverStatus, PlayerId, ServerAction, StageId,
+        ClientAction, Foe, GameOver, GameOverStatus, PlayerId, ServerAction, StageId,
         StageTurn, Tiles, Timeline, TimelineType, Transition,
     },
 };
@@ -109,8 +109,8 @@ pub struct Player {
     pub id: PlayerId,
     pub name: String,
     pub stage: Option<StageId>,
-    /// Copy of the last avatar sent to a stage
-    pub last_avatar: Avatar,
+    /// Number of turns played over the whole run, across stages
+    pub turns: losig_core::types::Turn,
     pub gameover: Option<GameOver>,
 }
 
@@ -150,7 +150,7 @@ impl World {
             id: pid,
             name,
             stage: Some(0),
-            last_avatar: Avatar::new(pid),
+            turns: 0,
             gameover: None,
         };
 
@@ -177,11 +177,7 @@ impl World {
 
         if let Some(stage_id) = player.stage {
             self.stages.get_mut(stage_id)?.remove_player(pid)?;
-            Some(GameOver::new(
-                &player.last_avatar,
-                GameOverStatus::Dead,
-                stage_id,
-            ))
+            Some(GameOver::new(player.turns, GameOverStatus::Dead, stage_id))
         } else {
             player.gameover
         }
@@ -206,6 +202,9 @@ impl World {
             .ok_or_else(|| anyhow!("Stage not found"))?;
 
         let scr = stage.add_command(pid, action, senses.clone())?;
+        if let Some(player) = self.player_by_id.get_mut(&pid) {
+            player.turns += 1;
+        }
         let timeline_updates = vec![(stage_id, scr.timeline)];
 
         let result = if let Some(transition) = &scr.transition {
@@ -252,7 +251,7 @@ impl World {
                 };
 
                 player.gameover = Some(GameOver::new(
-                    &player.last_avatar,
+                    player.turns,
                     GameOverStatus::Dead,
                     stage_id,
                 ));
@@ -292,7 +291,7 @@ impl World {
         match destination {
             TransitionDestination::End => {
                 player.stage = None;
-                let gameover = GameOver::new(&player.last_avatar, GameOverStatus::Win, stage_id);
+                let gameover = GameOver::new(player.turns, GameOverStatus::Win, stage_id);
                 player.gameover = Some(gameover.clone());
                 Ok(CommandResult {
                     limbos: vec![],

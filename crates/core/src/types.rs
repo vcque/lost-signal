@@ -369,9 +369,10 @@ pub enum GameOverStatus {
 }
 
 impl GameOver {
-    pub fn new(avatar: &Avatar, status: GameOverStatus, stage: usize) -> Self {
+    /// `turns` is the total number of turns the player played over the whole run
+    pub fn new(turns: Turn, status: GameOverStatus, stage: usize) -> Self {
         let mut score: u64 = (stage as u64 + 1) * 100;
-        score = score.saturating_sub(avatar.turns);
+        score = score.saturating_sub(turns);
         score *= 100;
         if status == GameOverStatus::Win {
             score *= 2;
@@ -380,7 +381,7 @@ impl GameOver {
         Self {
             status,
             stage: stage as u8,
-            turns: avatar.turns,
+            turns,
             score,
         }
     }

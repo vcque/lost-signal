@@ -174,6 +174,8 @@ fn compute_position_bounds(
     let width = stage.template.tiles.width();
     let height = stage.template.tiles.height();
 
+    // Several players may have pinned this foe: the nearest upcoming bound is the one that
+    // constrains its next move.
     let bound = bindings
         .position_bounds
         .iter()
@@ -184,7 +186,7 @@ fn compute_position_bounds(
                 None
             }
         })
-        .next()?;
+        .min_by_key(|bound| bound.turn)?;
 
     // Calculate turn difference once
     let turn_diff = (1 + bound.turn - state.turn) as u8;

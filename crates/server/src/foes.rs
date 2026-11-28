@@ -333,7 +333,7 @@ fn select_best_action(
 
     // Move toward position bound
     if let Some(bound) = position_bound {
-        actions
+        return actions
             .iter()
             .copied()
             .max_by_key(|a| {

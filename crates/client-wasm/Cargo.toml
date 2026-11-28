@@ -8,13 +8,12 @@ repository.workspace = true
 [dependencies]
 anyhow.workspace = true
 bincode.workspace = true
-color-eyre = "0.6.5"
 console_error_panic_hook.workspace = true
 js-sys.workspace = true
 losig-core = { path = "../core" }
 losig-client = { path = "../client" }
 ratatui.workspace = true
-ratzilla = "0.2.0"
+ratzilla = "0.3.1"
 serde.workspace = true
 wasm-bindgen.workspace = true
 web-sys = { workspace = true, features = [
@@ -29,9 +28,9 @@ web-sys = { workspace = true, features = [
 	"Crypto",
 	"History",
 ] }
-console_log = "1.0.0"
+console_log = "1.1.0"
 log.workspace = true
-gloo-timers = "0.3.0"
+gloo-timers = "0.4.1"
 
 [lints]
 workspace = true

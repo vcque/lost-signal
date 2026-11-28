@@ -5,7 +5,7 @@ use losig_core::{
 use ratatui::{
     buffer::Buffer,
     layout::{Constraint, Direction, Layout, Rect},
-    style::{Style, Stylize},
+    style::Style,
     widgets::{Block, Borders, Cell, List, ListItem, Row, Table, Widget},
 };
 use std::fmt::Display;

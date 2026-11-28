@@ -3,7 +3,7 @@ use ratatui::{
     prelude::{Buffer, Rect},
     style::{Color, Stylize},
     text::{Line, Span},
-    widgets::{Widget, block::Title},
+    widgets::Widget,
 };
 
 use crate::{tui::THEME, world::WorldView};
@@ -78,12 +78,8 @@ fn lightness(i: u64) -> f32 {
     1.0 - 0.05 * (i + 1) as f32
 }
 
-impl<'a> From<TimelineWidget> for Title<'a> {
+impl From<TimelineWidget> for Line<'static> {
     fn from(val: TimelineWidget) -> Self {
-        Title {
-            content: val.as_line(),
-            alignment: None,
-            position: None,
-        }
+        val.as_line()
     }
 }

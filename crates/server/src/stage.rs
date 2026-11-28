@@ -68,6 +68,7 @@ impl Stage {
         new
     }
 
+    #[cfg(feature = "tui")]
     pub fn head_state(&self) -> &StageState {
         self.states.last_key_value().unwrap().1
     }

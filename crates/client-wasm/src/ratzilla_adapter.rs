@@ -18,7 +18,7 @@ impl RatzillaAdapter {
     }
     fn run_inner(self, app: GameTui) -> Result<()> {
         let backend = WebGl2Backend::new()?;
-        let terminal = Terminal::new(backend)?;
+        let mut terminal = Terminal::new(backend)?;
 
         let app = Rc::new(RefCell::new(app));
         let event_app = Rc::clone(&app);
@@ -26,7 +26,7 @@ impl RatzillaAdapter {
         terminal.on_key_event(move |key_event| {
             let adapter_event = Event::Key(convert_key_event(key_event));
             event_app.borrow_mut().handle_events(adapter_event);
-        });
+        })?;
 
         let event_app = Rc::clone(&app);
         terminal.draw_web(move |frame| {

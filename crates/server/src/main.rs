@@ -5,6 +5,12 @@ use crate::{dispatch::Dispatch, services::Services, ws_server::WsServer};
 #[cfg(feature = "tui")]
 use crate::tui::GameTui;
 
+// env_logger is only used by the headless build (`--no-default-features`). Cargo can't make a
+// dependency conditional on a feature being *off*, so mark it used here to silence the
+// unused-dependency lint in the TUI build.
+#[cfg(feature = "tui")]
+use env_logger as _;
+
 mod action;
 mod command;
 mod dispatch;
